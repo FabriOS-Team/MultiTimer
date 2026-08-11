@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Timer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-image: url("./macOS-Tahoe-Default-Dark-4K.jpg");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow: auto;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        main {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0);
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            position: relative;
+            z-index: 1;
+        }
+        h1 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        p {
+            font-size: 18px;
+            margin: 10px 0;
+            color: #ffffff;
+        }
+        #timerDisplay {
+            color: #ffffff;
+            font-size: 48px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin: 20px 0;
+        }
+        input {
+            font-size: 16px;
+            padding: 10px;
+            width: 100px;
+            margin: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            backdrop-filter: blur(5px);
+        }
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        button.start-button,
+        button.pause-button,
+        button.reset-button {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        button.start-button,
+        button.pause-button,
+        button.reset-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        button.start-button {
+            background: rgba(76, 175, 80, 0.45);
+            border-color: rgba(76, 175, 80, 0.8);
+            color: #fff;
+        }
+        button.start-button:hover {
+            background: rgba(76, 175, 80, 0.6);
+        }
+        button.pause-button {
+            background: rgba(255, 165, 0, 0.45);
+            border-color: rgba(255, 165, 0, 0.8);
+            color: #000;
+        }
+        button.pause-button:hover {
+            background: rgba(255, 165, 0, 0.63);
+        }
+        button.reset-button {
+            background: rgba(244, 67, 54, 0.45);
+            border-color: rgba(244, 67, 54, 0.8);
+            color: #fff;
+        }
+        button.reset-button:hover {
+            background: rgba(244, 67, 54, 0.63);
+        }
+        .panel {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        .panel h2 {
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        button.start-button {
+            background: rgba(76, 175, 80, 0.45);
+            color: #fff;
+            border-color: rgba(76, 175, 80, 0.7);
+        }
+
+        button.pause-button {
+            background: rgba(255, 165, 0, 0.6);
+            color: #000;
+            border-color: rgba(255, 165, 0, 0.8);
+        }
+
+        button.reset-button {
+            background: rgba(244, 67, 54, 0.6);
+            color: #fff;
+            border-color: rgba(244, 67, 54, 0.8);
+        }
+
+        body.light-theme h1,
+        body.light-theme h2,
+        body.light-theme p,
+        body.light-theme #timerDisplay,
+        body.light-theme #stopwatchDisplay,
+        body.light-theme input {
+            color: #000 !important;
+        }
+
+        body.light-theme button:not(.start-button):not(.pause-button):not(.reset-button) {
+            color: #000 !important;
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+
+        body.light-theme button.start-button {
+            background: rgba(76, 175, 80, 0.45) !important;
+            border-color: rgba(76, 175, 80, 0.8) !important;
+            color: #fff !important;
+        }
+
+        body.light-theme button.pause-button {
+            background: rgba(255, 165, 0, 0.45) !important;
+            border-color: rgba(255, 165, 0, 0.8) !important;
+            color: #000 !important;
+        }
+
+        body.light-theme button.reset-button {
+            background: rgba(244, 67, 54, 0.45) !important;
+            border-color: rgba(244, 67, 54, 0.8) !important;
+            color: #fff !important;
+        }
+
+        body.light-theme .panel {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.18);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        body.light-theme button {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.2);
+            color: #000;
+        }
+
+        body.dark-theme h1,
+        body.dark-theme h2,
+        body.dark-theme p,
+        body.dark-theme #timerDisplay,
+        body.dark-theme #stopwatchDisplay,
+        body.dark-theme input {
+            color: #fff !important;
+        }
+
+        body.dark-theme button:not(.start-button):not(.pause-button):not(.reset-button) {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark-theme button.start-button {
+            background: rgba(76, 175, 80, 0.45) !important;
+            border-color: rgba(76, 175, 80, 0.8) !important;
+            color: #fff !important;
+        }
+
+        body.dark-theme button.pause-button {
+            background: rgba(255, 165, 0, 0.45) !important;
+            border-color: rgba(255, 165, 0, 0.8) !important;
+            color: #000 !important;
+        }
+
+        body.dark-theme button.reset-button {
+            background: rgba(244, 67, 54, 0.45) !important;
+            border-color: rgba(244, 67, 54, 0.8) !important;
+            color: #fff !important;
+        }
+
+        body.dark-theme .panel {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-theme button {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Multi Timer</h1>
+        <p>Timers:</p>
+        <div class="panel">
+            <h2>Countdown Timer</h2>
+            <div id="timerDisplay">00:00</div>
+            <input id="inputNumber" type="number" placeholder="Seconds">
+            <div id="countdownControls" class="timer-controls">
+                <button class="start-button" onclick="startTimer()">Start</button>
+                <button class="pause-button" onclick="pauseTimer()">Pause</button>
+                <button class="reset-button" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Stopwatch</h2>
+            <div id="stopwatchDisplay">00:00:00</div>
+            <div id="stopwatchControls" class="stopwatch-controls">
+                <button class="start-button" onclick="startStopwatch()">Start</button>
+                <button class="pause-button" onclick="pauseStopwatch()">Pause</button>
+                <button class="reset-button" onclick="resetStopwatch()">Reset</button>
+            </div>
+        </div>
+
+        <button onclick="changeBackground('./macOS-Tahoe-Default-Dark-4K.jpg')">Background: macOS Tahoe Dark</button>
+        <button onclick="changeBackground('./FabriOS-2-Dark-4K.png')">Background: FabriOS 2 Dark</button>
+        <button onclick="changeBackground('./macOS-Tahoe-Default-Light-4K.jpg')">Background: macOS Tahoe Light</button>
+        <button onclick="changeBackground('./FabriOS-2-Light-4K.png');">Background: FabriOS 2 Light</button>
+    </main>
+</body>
+<script>
+    const inputNumber = document.getElementById('inputNumber');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerButtons = document.querySelectorAll('#countdownControls button');
+    let timerInterval = null;
+    let totalSeconds = 0;
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const sec = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+        timerDisplay.textContent = formatTime(Math.max(0, totalSeconds));
+    }
+
+    function setTimerControlState(running) {
+        inputNumber.disabled = running;
+        timerButtons.forEach(button => {
+            if (button.textContent.trim() === 'Start') {
+                button.disabled = running;
+            }
+            if (button.textContent.trim() === 'Pause') {
+                button.disabled = !running;
+            }
+            if (button.textContent.trim() === 'Reset') {
+                button.disabled = false;
+            }
+        });
+    }
+
+    function startTimer() {
+        if (timerInterval) return;
+
+        const value = Number(inputNumber.value);
+        if (!Number.isFinite(value) || value <= 0) {
+            alert('Inserisci un numero di secondi maggiore di zero.');
+            return;
+        }
+
+        totalSeconds = Math.floor(value);
+        updateDisplay();
+        setTimerControlState(true);
+
+        timerInterval = setInterval(() => {
+            totalSeconds -= 1;
+            updateDisplay();
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                totalSeconds = 0;
+                updateDisplay();
+                setTimerControlState(false);
+                alert("Time's up!");
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            setTimerControlState(false);
+        }
+    }
+
+    function resetTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        totalSeconds = 0;
+        inputNumber.value = '';
+        updateDisplay();
+        setTimerControlState(false);
+    }
+
+    inputNumber.addEventListener('input', () => {
+        const value = Number(inputNumber.value);
+        if (Number.isFinite(value) && value >= 0) {
+            timerDisplay.textContent = formatTime(Math.floor(value));
+        } else {
+            timerDisplay.textContent = '00:00';
+        }
+    });
+
+    // Stopwatch
+    const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+    const stopwatchButtons = document.querySelectorAll('#stopwatchControls button');
+    let stopwatchInterval = null;
+    let stopwatchCentiseconds = 0;
+
+    function formatStopwatchTime(centiseconds) {
+        const hours = Math.floor(centiseconds / 360000);
+        const minutes = Math.floor((centiseconds % 360000) / 6000);
+        const seconds = Math.floor((centiseconds % 6000) / 100);
+        const centis = centiseconds % 100;
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${centis.toString().padStart(2, '0')}`;
+    }
+
+    function updateStopwatchDisplay() {
+        stopwatchDisplay.textContent = formatStopwatchTime(stopwatchCentiseconds);
+    }
+
+    function setStopwatchControlState(running) {
+        stopwatchButtons.forEach(button => {
+            if (button.textContent.trim() === 'Start') {
+                button.disabled = running;
+            }
+            if (button.textContent.trim() === 'Pause') {
+                button.disabled = !running;
+            }
+            if (button.textContent.trim() === 'Reset') {
+                button.disabled = false;
+            }
+        });
+    }
+
+    function startStopwatch() {
+        if (stopwatchInterval) return;
+        setStopwatchControlState(true);
+        stopwatchInterval = setInterval(() => {
+            stopwatchCentiseconds += 1;
+            updateStopwatchDisplay();
+        }, 10);
+    }
+
+    function pauseStopwatch() {
+        if (stopwatchInterval) {
+            clearInterval(stopwatchInterval);
+            stopwatchInterval = null;
+            setStopwatchControlState(false);
+        }
+    }
+
+    function resetStopwatch() {
+        pauseStopwatch();
+        stopwatchCentiseconds = 0;
+        updateStopwatchDisplay();
+    }
+
+    function changeBackground(imageUrl) {
+        document.body.style.backgroundImage = `url(${imageUrl})`;
+
+        const lowerUrl = imageUrl.toLowerCase();
+        document.body.classList.remove('light-theme', 'dark-theme');
+
+        if (lowerUrl.includes('fabrios') && lowerUrl.includes('light')) {
+            document.body.classList.add('light-theme');
+            document.body.style.color = '#000';
+        } else if (lowerUrl.includes('light')) {
+            document.body.classList.add('light-theme');
+            document.body.style.color = '#000';
+        } else {
+            document.body.classList.add('dark-theme');
+            document.body.style.color = '#fff';
+        }
+
+        // For these backgrounds, keep the liquid glass element unchanged, only text style changes are applied via classes.
+    }
+
+    function disableTimerControls(isRunning) {
+        inputNumber.disabled = isRunning;
+        document.querySelectorAll('.timer-controls button').forEach(b => b.disabled = isRunning && b.textContent === 'Start');
+    }
+
+    function disableStopwatchControls(isRunning) {
+        document.querySelectorAll('.stopwatch-controls button').forEach(b => b.disabled = isRunning && b.textContent === 'Start');
+    }
+</script>
+</html>
